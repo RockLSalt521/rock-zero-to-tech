@@ -24,3 +24,15 @@ body {
 
 .panel-full { grid-column: span 12; }
 .panel-half { grid-column: span 6; }
+
+.site-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.site-footer a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
