@@ -41,6 +41,7 @@ def get_session_id(request: Request, response: Response) -> str:
             sid,
             httponly=True,
             samesite="lax",
+            secure=True,
             max_age=60 * 60 * 24 * 30,  # 记 30 天
         )
     return sid
