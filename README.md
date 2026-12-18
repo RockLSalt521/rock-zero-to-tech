@@ -1,15 +1,17 @@
 # RockLSalt 个人网站
 
-Next.js 15 静态导出首页、手记、关于和文字实验室。腾讯云上的 Nginx 托管 `out/`，将 `/api/` 转给 FastAPI。只有文字实验室的分析和历史记录使用 PostgreSQL。阅读、导航和主题切换不依赖后端。
+Next.js 15 静态导出首页、手记、生活、项目、关于和文字实验室。腾讯云上的 Nginx 托管 `out/`，将 `/api/` 转给 FastAPI。只有文字实验室的分析和历史记录使用 PostgreSQL。阅读、导航、主题切换和表盘演示都可以独立运行。
 
 ## 更新网站
 
 | 想做的事 | 文件 |
 | --- | --- |
-| 修改昵称、问候语、介绍、最近在做的事 | [content/profile.json](content/profile.json)，首页和关于页共用。将 `now` 留空可以隐藏近况 |
+| 修改首页短笺和关于页介绍 | [content/profile.json](content/profile.json)，两页共用昵称、问候语和介绍。`signature` 是首页第二行，支持 Markdown 链接。`now` 只在关于页显示，留空可隐藏 |
 | 修改站点地址、RL 标识、导航、实验入口和备案号 | [content/site.json](content/site.json) |
 | 编辑关于页正文 | [content/about.md](content/about.md) |
 | 添加手记 | [content/posts/](content/posts/) 下每篇一个 Markdown 文件 |
+| 发布照片和随笔 | [content/life/](content/life/) 下每条一个 Markdown 文件，按日期倒序出现在 `/life` |
+| 增加项目 | [content/projects/](content/projects/) 下每个项目一个 Markdown 文件，自动生成目录和详情页 |
 | 放图片 | 新建 `public/images/`，在文章里写 `![图片说明](/images/example.jpg)` |
 | 调整配色或字体 | [css/globals.css](css/globals.css) 里的主题变量。文章和实验室各有独立样式 |
 
@@ -31,7 +33,13 @@ draft: true
 正文可以包含链接、图片和代码块。
 ```
 
-发布前删掉 `draft: true` 或改为 `draft: false`。已发布文章需要标题、日期、摘要和正文。日期用于排序，不控制定时发布。首页自动显示最新三篇，手记页列出全部文章。支持围栏代码块高亮，原始 HTML 以文本显示。
+发布前删掉 `draft: true` 或改为 `draft: false`。已发布手记需要标题、日期、摘要和正文。日期用于排序，不控制定时发布。手记页按年归档，可以按标签筛选。支持围栏代码块高亮，原始 HTML 以文本显示。
+
+生活记录沿用上面格式，只需要 `date` 和正文，标题可选。可以只放一张照片，正文里的图片路径从 `public/` 下一级开始写。没有公开记录时，页面会显示一幅小插画。
+
+项目可参考 [AIWatch](content/projects/aiwatch.md)。填写 `title`、`description` 和正文，按需填写 `tags` 和 `order`。排序数字越小越靠前，默认 100。文件名决定地址，例如 `content/projects/aiwatch.md` 对应 `/projects/aiwatch`。这个地址还会显示 [表盘演示](components/WatchDemo.jsx)，用于演示的本地计时会在离开页面时结束。文字实验室保留原网址 `/text-lab`，从项目列表可以直接打开。
+
+这三个栏目都支持 `draft: true`。内容更新后，首页始终只显示短笺，新增文章或项目无需修改首页代码。
 
 **仓库目前是公开的。** 草稿不会生成 HTML 或出现在站点地图，但提交的原文件和放在 `public/` 下的资源仍可能公开。私人内容、凭据和数据库备份放在仓库之外。
 

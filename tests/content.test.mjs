@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { getPosts, parsePost } from "../lib/content.mjs";
-import { renderMarkdown } from "../lib/markdown.mjs";
+import { getLife, getPosts, getProjects, parsePost } from "../lib/content.mjs";
+import { renderInline, renderMarkdown } from "../lib/markdown.mjs";
 
 const source = "---\ntitle: 我的手记\ndate: 2026-12-18\ndescription: 描述\ntags: [网站]\n---\n正文";
 
@@ -32,6 +32,28 @@ test("Markdown 转义 HTML、保留图片、对代码块高亮", () => {
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /src="\/images\/a.jpg"/);
   assert.match(html, /hljs-keyword/);
+});
+
+test("生活短文只需日期和正文，项目使用独立排序，草稿不会发布", () => {
+  const life = "---\ndate: 2026-12-18\n---\n![照片](/images/a.jpg)";
+  assert.equal(parsePost(life, "photo", "life").title, "");
+  assert.throws(() => parsePost(life.replace("12-18", "13-01"), "photo", "life"), /date/);
+  const project = source.replace("date: 2026-12-18", "order: 2");
+  assert.equal(parsePost(project, "tool", "projects").order, 2);
+  assert.throws(() => parsePost(project.replace("order: 2", "order: two"), "tool", "projects"), /order/);
+  for (const name of ["life", "projects"]) {
+    assert.equal(parsePost("---\ndraft: true\n---\n", "draft", name), null);
+  }
+  const entries = getLife();
+  assert.ok(entries.every((entry, i) => !i || entry.date <= entries[i - 1].date));
+  const projects = getProjects();
+  assert.ok(projects.every((entry, i) => !i || entry.order >= projects[i - 1].order));
+});
+
+test("短笺支持行内链接，不插入段落或执行 HTML", () => {
+  const html = renderInline("[手记](/blog) <script>alert(1)</script>");
+  assert.match(html, /href="\/blog"/);
+  assert.doesNotMatch(html, /<p>|<script>/);
 });
 
 test("网站必需字段、导航、实际文章都可用", () => {

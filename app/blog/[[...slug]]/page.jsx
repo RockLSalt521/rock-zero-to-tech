@@ -40,7 +40,7 @@ export default async function BlogPage({ params }) {
     return (
       <>
         <h1 className="page-title">手记</h1>
-        <PostList posts={readPosts()} detailed />
+        <PostList posts={readPosts().map(({ body, ...summary }) => summary)} />
       </>
     );
   }

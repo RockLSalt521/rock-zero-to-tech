@@ -52,7 +52,7 @@ function ThemeSwitch() {
         </svg>
       </span>
       <span className="moon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="currentColor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
           <path d="M21.1 14.1A9.5 9.5 0 0 1 9.9 2.9 9.4 9.4 0 1 0 21.1 14.1Z" />
         </svg>
       </span>

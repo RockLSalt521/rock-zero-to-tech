@@ -4,8 +4,9 @@
   "navigation": [
     { "label": "首页", "href": "/" },
     { "label": "手记", "href": "/blog" },
-    { "label": "关于", "href": "/about" },
-    { "label": "GitHub", "href": "https://github.com/RockLSalt521" }
+    { "label": "生活", "href": "/life" },
+    { "label": "项目", "href": "/projects" },
+    { "label": "关于", "href": "/about" }
   ],
   "lab": {
     "title": "文字实验室",

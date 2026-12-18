@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
-import { getPosts } from "../lib/content.mjs";
+import { getPosts, getProjects } from "../lib/content.mjs";
 
 const out = resolve("out");
 const posts = getPosts();
@@ -14,7 +14,11 @@ function exists(filename) {
 }
 
 const sitemap = readFileSync(join(out, "sitemap.xml"), "utf8");
-const pages = ["index", "about", "blog", "text-lab", "404", ...posts.map(({ slug }) => "blog/" + slug)];
+const pages = [
+  "index", "about", "blog", "life", "projects", "text-lab", "404",
+  ...posts.map(({ slug }) => "blog/" + slug),
+  ...getProjects().map(({ slug }) => "projects/" + slug),
+];
 for (const page of pages) {
   const route = page === "index" ? "/" : "/" + page;
   const url = new URL(route, site.url);

@@ -1,6 +1,7 @@
 {
   "name": "RockLSalt",
   "greeting": "你好，我是",
-  "description": "我在学习全栈开发，也在这里记录一路上的想法和尝试。",
-  "now": "搭建这个网站的第一个版本"
+  "description": "我在学着做网站，也喜欢折腾硬件。",
+  "signature": "在这里写[手记](/blog)，记录[生活](/life)。",
+  "now": "AIWatch 智能手表原型"
 }
