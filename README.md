@@ -1,97 +1,122 @@
-# 文字实验室
+# RockLSalt 个人网站
 
-零到全栈课程的贯穿项目。输入一段中文，查看情绪分和全文拼音。分析记录存入数据库，每个访客可以查看自己的历史。
+Next.js 15 静态导出首页、手记、关于和文字实验室。腾讯云上的 Nginx 托管 `out/`，将 `/api/` 转给 FastAPI。只有文字实验室的分析和历史记录使用 PostgreSQL。阅读、导航和主题切换不依赖后端。
 
-## 技术栈
+## 更新网站
 
-- 前端用 Next.js（静态导出）和 React
-- 后端用 FastAPI 和 Uvicorn
-- 文本分析用 snownlp 和 pypinyin
-- 数据存储用 PostgreSQL 16，线上由 Nginx 提供静态文件并转发 API 请求
-
-## 项目结构
-
-| 路径 | 内容 |
+| 想做的事 | 文件 |
 | --- | --- |
-| `app/`、`components/` | 页面和 React 组件 |
-| `css/`、`public/` | 样式和静态资源 |
-| `backend/main.py` | 分析和历史记录 API |
-| `backend/storage.py` | 数据库连接、建表和读写 |
-| `backend/requirements.txt` | 后端依赖 |
+| 修改昵称、问候语、介绍、最近在做的事 | [content/profile.json](content/profile.json)，首页和关于页共用。将 `now` 留空可以隐藏近况 |
+| 修改站点地址、RL 标识、导航、实验入口和备案号 | [content/site.json](content/site.json) |
+| 编辑关于页正文 | [content/about.md](content/about.md) |
+| 添加手记 | [content/posts/](content/posts/) 下每篇一个 Markdown 文件 |
+| 放图片 | 新建 `public/images/`，在文章里写 `![图片说明](/images/example.jpg)` |
+| 调整配色或字体 | [css/globals.css](css/globals.css) 里的主题变量。文章和实验室各有独立样式 |
 
-## 准备环境和配置
+文章文件名决定公开地址。比如 `content/posts/first-note.md` 对应 `/blog/first-note`，文件名只用小写英文字母、数字和连接短横线。改标题时保留文件名，旧链接就能继续使用。
 
-需要 Node.js 18.18+、Python 3.10+ 和 PostgreSQL 16。先启动 PostgreSQL，用管理员身份创建项目用户和数据库。
+```markdown
+---
+title: 第一篇手记
+date: 2026-12-18
+description: 简短说明这篇手记写了什么。
+tags: [网站, 学习]
+draft: true
+---
+
+文章第一段。
+
+## 一个小标题
+
+正文可以包含链接、图片和代码块。
+```
+
+发布前删掉 `draft: true` 或改为 `draft: false`。已发布文章需要标题、日期、摘要和正文。日期用于排序，不控制定时发布。首页自动显示最新三篇，手记页列出全部文章。支持围栏代码块高亮，原始 HTML 以文本显示。
+
+**仓库目前是公开的。** 草稿不会生成 HTML 或出现在站点地图，但提交的原文件和放在 `public/` 下的资源仍可能公开。私人内容、凭据和数据库备份放在仓库之外。
+
+## 本地开发
+
+推荐 Node.js 24 和 npm。首次安装或锁文件更新后，在仓库根目录运行以下命令。
+
+```bash
+npm ci
+npm run dev
+```
+
+打开 [本地首页](http://localhost:3000)。改动 Markdown 后刷新页面即可查看。新增页面若在开发模式下没有被识别，可以重启开发服务。深浅色首次跟随设备偏好，手动切换后在当前站点的浏览器存储中记住选择。
+
+### 文字实验室
+
+需要 Python 3.11 以上（CI 和生产使用 3.12）、PostgreSQL 16 和独立的本地数据库。已有本地环境可以复用。新环境中用 PostgreSQL 管理员执行以下命令，按提示设置本地密码。
 
 ```sql
 CREATE USER textlab_backend;
 CREATE DATABASE textlab OWNER textlab_backend;
+\password textlab_backend
 ```
 
-在同一个 `psql` 会话里用 `\password textlab_backend` 设置密码。首次启动后端时会自动创建历史记录表和索引。
+参考 `.env.example` 和 `backend/.env.example`。保留已有私有配置，确保开发服务使用本地库。
 
-参考项目里的 `.env.example` 和 `backend/.env.example` 准备配置文件。
-
-| 配置 | 本地 | 线上 |
+| 位置 | 本地设置 | 生产设置 |
 | --- | --- | --- |
-| 前端 `NEXT_PUBLIC_API_BASE_URL` | 在 `.env.local` 填 `http://localhost:8000` | 在 `.env.production` 留空，前端用相对路径访问 `/api/` |
-| 后端 `ALLOWED_ORIGINS` | `http://localhost:3000` | 站点地址，例如 `https://example.com` |
-| 后端 `DATABASE_URL` | 本地数据库的连接串 | 服务器数据库的连接串 |
+| 根目录 `.env.local` 的 `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Actions 构建时显式置空，浏览器用同域 `/api/` |
+| `backend/.env` 的 `ALLOWED_ORIGINS` | `http://localhost:3000` | 允许的正式站点来源，多个地址用逗号分隔 |
+| `backend/.env` 的 `DATABASE_URL` | 本地连接串，如 `postgresql://textlab_backend:PASSWORD@localhost:5432/textlab` | 沿用服务器私有配置 |
 
-后端两项都写在 `backend/.env`。连接串形如 `postgresql://textlab_backend:PASSWORD@localhost:5432/textlab`，把 `PASSWORD` 换成对应环境的密码。真实密码只放在各自环境的 `.env` 里。
-
-## 本地运行
-
-在项目根目录打开两个终端。第一个终端用来启动后端，先按系统创建并激活虚拟环境。已有 `.venv` 时，直接激活即可。
-
-**macOS / Ubuntu**
+在第二个终端中启动服务。若已有虚拟环境，跳过创建步骤。
 
 ```bash
 cd backend
 python3 -m venv .venv
-source .venv/bin/activate
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-**Windows（PowerShell）**
+启动时会检查或创建历史表和索引。首页已移除 `/api/profile`。新接口 `GET /api/health` 检查应用是否响应，不执行数据库查询。`POST /api/analyze` 接收 1 到 2000 个字符，拒绝全空白。提交后会保存原文和结果。`GET /api/history` 限当前会话，默认 10 条，最多 50 条。30 天的 Cookie 到期不会自动删除数据库记录。
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
+## 构建与验收
 
-激活后，安装依赖并启动后端。三个系统的写法一样。
+在项目根目录执行。构建和开发服务会共用 `.next/`，请先停止本地开发服务。
 
 ```bash
-pip install -r requirements.txt
-fastapi dev                     # http://localhost:8000
+npm test
+backend/.venv/bin/python -B -m unittest discover -s backend/tests -v
+NEXT_PUBLIC_API_BASE_URL="" npm run build
+npm start
 ```
 
-在另一个终端从项目根目录启动前端。
+- 后端单元测试模拟数据库，不读取真实连接串。只做页面开发时可跳过后端测试。
+- 构建会自动检查导出 HTML、站点地图、页面跳转数据、站内链接和图片。打开 [静态预览](http://127.0.0.1:3000)，也可用 `PORT=3100 npm start`。每次重新构建后重启预览。
+- 静态预览只服务 `out/`。按上面的生产配置构建时，分析功能需要同域反向代理。需要实际联调时，用上面的双终端开发方式。
+- 验收时检查手机导航、主题切换后刷新、首页到手记的跳转、从新标签页直接打开文章及 404。用开发库测试分析和历史记录。
 
-```bash
-npm install
-npm run dev                     # http://localhost:3000
+## 发布到腾讯云
+
+[GitHub Actions](.github/workflows/deploy.yml) 与 [服务器更新脚本](scripts/deploy-backend.sh) 配合使用。对 `main` 的 PR 执行测试和构建，**推送或合并到 main 会发布正式网站**。本地保存、切换分支和跑测试不会部署。
+
+1. Actions 在临时环境中安装前后端依赖，运行内容和 API 测试，再用同域配置生成并检查静态页面。
+2. 发布时沿用 GitHub Variables 中的 `DEPLOY_USER`、`DEPLOY_HOST`、`SSH_HOST_KEY` 和 Secret `DEPLOY_KEY`，严格检查服务器主机身份。无需新增密钥或修改现有授权。不要在日志里打印密钥。
+3. 服务器仓库位于 `~/rock-zero-to-tech`。校验目标提交仍在远端 main 最新位置、本地位于 main、已跟踪文件没有改动，然后快进更新。不要在服务器仓库手改业务代码。
+4. 服务器本地 Git 引用 `refs/deploy/healthy-backend` 记录最近通过后端健康检查的版本。首次发布或状态不明会安装依赖、重启 `zero-backend`。后续 `backend/` 变化才重启，`backend/requirements.txt` 变化才重装依赖。仅更新内容时仍会检查后端健康。
+5. 检查通过后用 rsync 延迟替换、删除旧文件，同步至 `~/rock-zero-to-tech/out/`。这个目录只放构建产物，手工放入的内容可能被删除。
+6. 比对正式域名首页、关于、手记、文字实验室及一篇文章的 HTML 和本轮产物，检查公开的 `/api/health`。如果将来引入 CDN 改写 HTML，请同步调整比对方式。
+
+### Nginx 与运行服务
+
+沿用腾讯云的 HTTPS、证书续期、域名、备案链接、静态目录和 systemd 服务。当前 `try_files $uri $uri.html $uri/ =404;` 支持 `/blog` 和 `/blog/文章名`。保持 `/api/` 中的 `proxy_pass http://127.0.0.1:8000;`，末端不加斜杠，保留路径里的 `/api/`。后端和 PostgreSQL 端口只供本机访问。
+
+**可选增强，尚未应用到服务器。** 若要让直接请求不存在的地址也显示本站 404，并把 `/blog/` 统一到 `/blog`，可在现有 HTTPS 站点的 server 块中加入以下规则。先确认 `out/404.html` 已发布，并备份当前配置。变更时先执行 `sudo nginx -t`，通过后再执行 `sudo systemctl reload nginx`。
+
+```nginx
+error_page 404 /404.html;
+location = /blog/ {
+    return 301 /blog$is_args$args;
+}
 ```
 
-## 部署到服务器
+### 失败恢复与备份
 
-服务器另需安装 Nginx。准备好 PostgreSQL 和线上配置后，按下面的顺序部署。
-
-1. **前端**。在项目根目录运行 `npm install` 和 `npm run build`，构建产物在 `out/`。
-2. **后端**。在 `backend` 创建并激活虚拟环境，执行 `pip install -r requirements.txt`。将下面的配置保存为 `/etc/systemd/system/zero-backend.service`，按实际部署账号和目录修改。
-
-   ```ini
-   [Service]
-   User=ubuntu
-   WorkingDirectory=/home/ubuntu/zero-to-tech/backend
-   ExecStart=/home/ubuntu/zero-to-tech/backend/.venv/bin/fastapi run --host 127.0.0.1
-   Restart=always
-
-   [Install]
-   WantedBy=multi-user.target
-   ```
-
-   运行 `sudo systemctl daemon-reload` 和 `sudo systemctl enable --now zero-backend`。
-
-3. **Nginx**。网站根目录指向项目的 `out/`，页面路由用 `try_files $uri $uri.html $uri/ =404;`，在 `/api/` 的配置里用 `proxy_pass http://127.0.0.1:8000;`。预留给后端和数据库的 8000 和 5432 都留在本机。
+- 测试或构建失败时不会连接生产机。后端健康检查失败时静态同步不会开始，但服务器代码或运行中的后端可能已经更新。先看 Actions 日志及 `systemctl status zero-backend`。
+- 上传和公网验证并非原子切换，公网检查失败也可能已有新文件上线。对比最近一次成功的提交号和当前线上内容。修复后重新发布，或通过 GitHub 的 Revert 创建撤销提交，检查通过后合并回 main。不要强推或直接重置生产仓库。后端标记只代表后端检查通过。
+- 这版沿用原表结构，无需迁移。部署脚本不会备份或回滚数据库。涉及表结构或数据变更前，先用 `pg_dump` 把备份保存在仓库和网站根目录之外，并在独立库验证恢复。服务器配置、环境文件也应单独保管。

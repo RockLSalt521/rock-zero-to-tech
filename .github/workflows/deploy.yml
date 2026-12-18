@@ -1,19 +1,22 @@
-name: 发布文字实验室
+name: 检查与发布个人网站
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 
 permissions:
   contents: read
-  
+
 concurrency:
-  group: textlab-production
+  group: ${{ github.event_name == 'push' && 'textlab-production' || format('website-pr-{0}', github.event.pull_request.number) }}
   cancel-in-progress: false
 
 jobs:
-  publish:
+  website:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - name: 取出这次提交的代码
         uses: actions/checkout@v6
@@ -25,54 +28,75 @@ jobs:
         with:
           node-version: '24'
 
-      - name: 安装前端依赖
-        run: npm ci
+      - name: 安装依赖并测试内容
+        run: |
+          npm ci
+          npm test
 
-      - name: 构建并检查页面
+      - name: 准备与腾讯云同版本的 Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: 在临时环境测试接口（模拟数据库）
+        run: |
+          python -m venv "$RUNNER_TEMP/api-tests"
+          "$RUNNER_TEMP/api-tests/bin/python" -m pip install -r backend/requirements.txt
+          "$RUNNER_TEMP/api-tests/bin/python" -m unittest discover -s backend/tests -v
+
+      - name: 构建静态站点并检查导出文件
         env:
           NEXT_PUBLIC_API_BASE_URL: ""
         run: |
           npm run build
-          test -s out/index.html
-          test -s out/text-lab.html
-          ls -lh out/index.html out/text-lab.html
+          for page in index about blog text-lab 404; do
+            test -s "out/$page.html"
+          done
+          bash -n scripts/deploy-backend.sh
 
-      - name: 准备 SSH 连接
+      - name: 同步腾讯云仓库、按需更新后端并上传静态文件
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
         env:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           SSH_HOST_KEY: ${{ vars.SSH_HOST_KEY }}
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: |
           umask 077
           mkdir -p ~/.ssh
+          trap 'rm -f ~/.ssh/id_ecdsa' EXIT
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ecdsa
+          unset DEPLOY_KEY
           printf '%s %s\n' "$DEPLOY_HOST" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
           printf '%s\n' 'BatchMode yes' 'StrictHostKeyChecking yes' > ~/.ssh/config
 
-      - name: 在 Ubuntu 上更新后端
-        env:
-          server: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+          server="$DEPLOY_USER@$DEPLOY_HOST"
+          ssh "$server" bash -s -- "$GITHUB_SHA" < scripts/deploy-backend.sh
+          rsync -az --delay-updates --delete-delay out/ "$server:rock-zero-to-tech/out/"
+
+      - name: 验证公网页面、文章直达链接和 API
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
         run: |
-          ssh "$server" bash -se -- "$GITHUB_SHA" <<'UBUNTU'
-            cd ~/rock-zero-to-tech
-            commit=$1
-            git fetch origin main
-            if [ "$(git rev-parse FETCH_HEAD)" != "$commit" ]; then
-              echo "main 已有新的提交，请查看最新一次推送的发布结果"
-              exit 1
+          site=$(node -p "require('./content/site.json').url")
+          fetch_page() {
+            curl --proto '=https' --compressed --globoff -fsS --max-time 15 --retry 2 \
+              -o "$RUNNER_TEMP/response" -- "${site%/}$1"
+          }
+          pages=(index about blog text-lab)
+          for article in out/blog/*.html; do
+            if [[ -f "$article" ]]; then
+              path=${article#out/}
+              pages+=("${path%.html}")
+              break
             fi
-            test "$(git branch --show-current)" = main
-            git diff --quiet HEAD --
-            git merge --ff-only "$commit"
-            test "$(git rev-parse HEAD)" = "$commit"
-
-            backend/.venv/bin/pip install -r backend/requirements.txt
-            sudo -n /usr/bin/systemctl restart zero-backend
-            curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
-              http://127.0.0.1:8000/api/profile -o /dev/null
-          UBUNTU
-
-      - name: 上传前端构建产物
-        env:
-          server: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
-        run: rsync -avz --delete out/ "$server:rock-zero-to-tech/out/"
+          done
+          for page in "${pages[@]}"; do
+            fetch_page "/${page#index}"
+            cmp "out/$page.html" "$RUNNER_TEMP/response"
+          done
+          fetch_page /api/health
+          grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' "$RUNNER_TEMP/response"

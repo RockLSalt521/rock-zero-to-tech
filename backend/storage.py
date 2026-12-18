@@ -58,7 +58,8 @@ def get_history(session_id, limit):
     conn = get_conn()
     cur = conn.cursor()
     rows = cur.execute(
-        "SELECT * FROM history WHERE session_id = %s ORDER BY created_at DESC LIMIT %s",
+        "SELECT id, text, score, label, pinyin, created_at FROM history "
+        "WHERE session_id = %s ORDER BY created_at DESC, id DESC LIMIT %s",
         [session_id, limit],
     ).fetchall()
     conn.close()

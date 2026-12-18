@@ -4,16 +4,12 @@ import uuid
 from datetime import UTC, datetime
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pypinyin import Style, lazy_pinyin
 from snownlp import SnowNLP
-from storage import (  # ← 新增：跟存储层打交道，只经过这一行
-    get_history,
-    init_db,
-    save_record,
-)
+from storage import get_history, init_db, save_record
 
 load_dotenv()  # ← 读同目录下的 .env
 
@@ -47,24 +43,8 @@ def get_session_id(request: Request, response: Response) -> str:
     return sid
 
 
-profile = {
-    "heroTitle": "关于我",
-    "heroSubtitle": "项目，创意，灵感，作品，心得",
-    "featuredWork": {
-        "kicker": "作品",
-        "title": "文字实验室",
-        "copy": "拼音和情绪，挖掘中文里的细节",
-        "linkLabel": "打开作品",
-    },
-    "identity": {
-        "motto": "已识乾坤大，尤怜草木青",
-        "learning": "零到全栈",
-    },
-}
-
-
 class AnalyzeRequest(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=2000, pattern=r"\S")
 
 
 def score_label(score):
@@ -76,9 +56,9 @@ def score_label(score):
         return "中性"
 
 
-@app.get("/api/profile")
-def get_profile():
-    return profile
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
 
 
 @app.post("/api/analyze")
@@ -98,6 +78,8 @@ def analyze(req: AnalyzeRequest, request: Request, response: Response):
 
 
 @app.get("/api/history")
-def history(request: Request, response: Response, limit: int = 10):
+def history(
+    request: Request, response: Response, limit: int = Query(default=10, ge=1, le=50)
+):
     sid = get_session_id(request, response)
     return get_history(sid, limit)  # 只回这个会话自己的

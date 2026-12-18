@@ -1,49 +1,74 @@
 "use client";
 
-// 文字实验室页。这一节多了一件事：把历史记录显示出来。
-// 历史放在弹窗里（而不是再加一张卡），点结果卡右上角的按钮才打开——
-// 也是打开的那一刻才去请求 /api/history，没必要每次进页面都拉一遍。
 import { useState } from "react";
-import Nav from "./Nav.jsx";
-import PageHeading from "./PageHeading.jsx";
-import AnimatedCardGrid from "./AnimatedCardGrid.jsx";
 import InputCard from "./InputCard.jsx";
 import ResultCard from "./ResultCard.jsx";
 import HistoryModal from "./HistoryModal.jsx";
-import { textLab } from "../data/site.js";
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL;
+const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/+$/, "");
+
+async function request(path, options) {
+  const response = await fetch(`${apiBase}/api/${path}`, {
+    credentials: "include",
+    cache: "no-store",
+    signal: AbortSignal.timeout?.(20_000),
+    ...options,
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+function isAnalysis(item) {
+  return typeof item?.text === "string" && typeof item.label === "string"
+    && Number.isFinite(item.score);
+}
+
+async function loadHistory() {
+  const items = await request("history");
+  if (!Array.isArray(items) || !items.every((item) =>
+    isAnalysis(item) && item.id != null && Number.isFinite(Date.parse(item.created_at))
+  )) {
+    throw new Error("历史记录格式有误");
+  }
+  return items;
+}
 
 export default function TextLabView() {
   const [result, setResult] = useState(null);
-  const [history, setHistory] = useState([]);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
-  async function openHistory() {
-    setHistoryOpen(true);
+  function resetResult() {
+    setResult(null);
+    setError("");
+  }
+
+  async function analyze(text) {
+    resetResult();
+    setPending(true);
     try {
-      const res = await fetch(`${API}/api/history`, { credentials: "include" });
-      setHistory(await res.json());
+      const data = await request("analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!isAnalysis(data) || typeof data.pinyin !== "string") {
+        throw new Error("分析结果格式有误");
+      }
+      setResult(data);
     } catch {
-      // 后端没起来时不让页面崩掉，弹窗显示"还没有记录"
+      setError("暂时无法分析，请稍后重试。");
+    } finally {
+      setPending(false);
     }
   }
 
   return (
-    <AnimatedCardGrid className="dashboard-grid">
-      <article className="hero-stage panel-full">
-        <Nav />
-        <PageHeading title={textLab.heroTitle} subtitle={textLab.heroSubtitle} />
-      </article>
-
-      <InputCard onResult={setResult} />
-      <ResultCard result={result} onOpenHistory={openHistory} />
-
-      <HistoryModal
-        open={historyOpen}
-        items={history}
-        onClose={() => setHistoryOpen(false)}
-      />
-    </AnimatedCardGrid>
+    <div className="lab-grid">
+      <InputCard onAnalyze={analyze} onEdit={resetResult} pending={pending} error={error} />
+      <ResultCard result={result} pending={pending}>
+        <HistoryModal loadHistory={loadHistory} disabled={pending} />
+      </ResultCard>
+    </div>
   );
 }

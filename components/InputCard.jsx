@@ -1,61 +1,50 @@
-"use client";
+import { useEffect, useState } from "react";
 
-// 文字实验室的"输入区"卡片。这一节给"开始分析"接上了后端：
-// 点按钮就把输入的文字 POST 给 /api/analyze，拿到结果通过 onResult 交给父组件。
-// 请求出问题时用 try/catch 接住，在按钮上方给一行提示，不让界面无声失效。
-// 后端地址暂时写死在下面，跟着课件，这一节最后会把它收进 .env.local。
-import { useState } from "react";
-const API = process.env.NEXT_PUBLIC_API_BASE_URL;
+const limit = 2000;
 
+export default function InputCard({ onAnalyze, onEdit, pending, error }) {
+  const [text, setText] = useState("");
+  const [ready, setReady] = useState(false);
+  // 静态 HTML 先显示，等 React 接管表单后再允许输入。
+  useEffect(() => setReady(true), []);
+  // 与 Python 端按 Unicode 码位计数的规则一致，扩展汉字按一字计。
+  const count = Array.from(text).length;
+  const tooLong = count > limit;
+  const canSubmit = !pending && !tooLong && text.trim().length > 0;
 
-export default function InputCard({ onResult }) {
-  const [text, setText] = useState("今天的风很轻，适合把脑海里的想法慢慢写下来。");
-  const [error, setError] = useState("");
-
-  async function handleAnalyze() {
-    setError("");
-
-    try {
-      const res = await fetch(`${API}/api/analyze`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include", 
-        body: JSON.stringify({ text }),
-      });
-
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.detail || `分析失败：${res.status}`);
-      }
-
-      onResult(await res.json());
-    } catch (error) {
-      setError(error.message);
-    }
+  function submit(event) {
+    event.preventDefault();
+    if (canSubmit) onAnalyze(text.trim());
   }
 
   return (
-    <article className="panel panel-half lab-panel card">
-      <div className="panel-heading">
-        <p className="section-kicker">输入区</p>
-        <h3>贴一段中文</h3>
+    <form onSubmit={submit} aria-labelledby="lab-input-heading">
+      <div className="lab-heading">
+        <h2 id="lab-input-heading"><label htmlFor="text-input">输入中文</label></h2>
+        <span id="lab-count" className="lab-count">{count} / {limit} 字</span>
       </div>
-      <form className="lab-form" onSubmit={(e) => e.preventDefault()}>
-        <label htmlFor="text-input">文本内容</label>
-        <textarea
-          id="text-input"
-          rows="8"
-          placeholder="例如：生活没有标准答案，但每一天都值得认真感受。"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-        {/* state 现身：text 一变，这行数字自动跟着变 */}
-        <p className="lab-count">已输入 {text.length} 字</p>
-        {error && <p className="lab-error">{error}</p>}
-        <button className="primary-button" type="button" onClick={handleAnalyze}>
-          开始分析
-        </button>
-      </form>
-    </article>
+      <textarea
+        id="text-input"
+        className="lab-input"
+        rows={6}
+        value={text}
+        required
+        readOnly={!ready || pending}
+        placeholder="例如，今天的风很轻，适合把脑海里的想法慢慢写下来。"
+        aria-describedby="lab-count lab-notice lab-error"
+        aria-invalid={tooLong}
+        onChange={(event) => {
+          setText(event.target.value);
+          onEdit();
+        }}
+      />
+      <p className="lab-note" id="lab-notice">服务器会保存原文和分析结果，请勿输入敏感信息。</p>
+      <p className="lab-error" id="lab-error" role="alert">
+        {tooLong ? `最多可输入 ${limit} 字，请删减 ${count - limit} 字。` : error}
+      </p>
+      <button type="submit" className="lab-submit" disabled={!canSubmit}>
+        {pending ? "正在分析…" : "开始分析"}
+      </button>
+    </form>
   );
 }

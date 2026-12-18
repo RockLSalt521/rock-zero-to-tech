@@ -1,0 +1,16 @@
+{
+  "url": "https://rocklsalt.top",
+  "monogram": "RL",
+  "navigation": [
+    { "label": "首页", "href": "/" },
+    { "label": "手记", "href": "/blog" },
+    { "label": "关于", "href": "/about" },
+    { "label": "GitHub", "href": "https://github.com/RockLSalt521" }
+  ],
+  "lab": {
+    "title": "文字实验室",
+    "description": "中文拼音与情感分析",
+    "href": "/text-lab"
+  },
+  "icp": "苏ICP备2026097081号-1"
+}
