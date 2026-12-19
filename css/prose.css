@@ -1,7 +1,6 @@
 .reading { max-width: 46rem; margin: 0 auto; }
 .reading .page-title { margin-block: 1.2rem; font-size: clamp(1.9rem, 3.2vw, 2.52rem); }
 .reading .lead { font-size: clamp(1.25rem, 2vw, 1.48rem); }
-.reading .current { font-size: 1.1rem; }
 .byline { display: flex; align-items: baseline; gap: 1rem 1.6rem; flex-wrap: wrap; }
 .byline, .byline time { font-size: 1rem; color: var(--muted); }
 .prose {

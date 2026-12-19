@@ -1,15 +1,15 @@
 # RockLSalt 个人网站
 
-Next.js 15 静态导出首页、手记、生活、项目、关于和文字实验室。腾讯云上的 Nginx 托管 `out/`，将 `/api/` 转给 FastAPI。只有文字实验室的分析和历史记录使用 PostgreSQL。阅读、导航、主题切换和表盘演示都可以独立运行。
+Next.js 15 静态导出首页、手记、生活、项目和文字实验室。腾讯云上的 Nginx 托管 `out/`，将 `/api/` 转给 FastAPI。只有文字实验室的分析和历史记录使用 PostgreSQL。阅读、导航、主题切换和表盘演示都可以独立运行。
 
 ## 更新网站
 
 | 想做的事 | 文件 |
 | --- | --- |
-| 修改首页短笺和关于页介绍 | [content/profile.json](content/profile.json)，两页共用昵称、问候语和介绍。`signature` 是首页第二行，支持 Markdown 链接。`now` 只在关于页显示，留空可隐藏 |
-| 修改站点地址、导航、实验入口和备案号 | [content/site.json](content/site.json) |
+| 修改首页短笺和近况 | [content/profile.json](content/profile.json) 包含昵称、问候语和介绍。`signature` 是首页第二行，支持 Markdown 链接。`now` 留空可隐藏近况 |
+| 修改站点地址、导航（含 GitHub 图标链接）、实验入口和备案号 | [content/site.json](content/site.json) |
 | 更换个人图标 | 页眉使用 [public/pebble.svg](public/pebble.svg)，路径由 `content/site.json` 的 `logo` 指定。浏览器图标使用 [app/icon.svg](app/icon.svg) 和 [app/favicon.ico](app/favicon.ico)，苹果设备的主屏幕图标使用 [app/apple-icon.png](app/apple-icon.png) |
-| 编辑关于页正文 | [content/about.md](content/about.md) |
+| 编辑首页个人介绍 | [content/about.md](content/about.md) 显示在短笺和近况下方。旧的 `/about` 链接自动跳回首页 |
 | 添加手记 | [content/posts/](content/posts/) 下每篇一个 Markdown 文件 |
 | 发布照片和随笔 | [content/life/](content/life/) 下每条一个 Markdown 文件，按日期倒序出现在 `/life` |
 | 增加项目 | [content/projects/](content/projects/) 下每个项目一个 Markdown 文件，自动生成目录和详情页 |
@@ -40,7 +40,7 @@ draft: true
 
 项目可参考 [AIWatch](content/projects/aiwatch.md)。填写 `title`、`description` 和正文，按需填写 `tags` 和 `order`。排序数字越小越靠前，默认 100。文件名决定地址，例如 `content/projects/aiwatch.md` 对应 `/projects/aiwatch`。这个地址还会显示 [表盘演示](components/WatchDemo.jsx)，用于演示的本地计时会在离开页面时结束。文字实验室保留原网址 `/text-lab`，从项目列表可以直接打开。
 
-这三个栏目都支持 `draft: true`。内容更新后，首页始终只显示短笺，新增文章或项目无需修改首页代码。
+这三个栏目都支持 `draft: true`。新增文章或项目无需修改首页代码。
 
 **仓库目前是公开的。** 草稿不会生成 HTML 或出现在站点地图，但提交的原文件和放在 `public/` 下的资源仍可能公开。私人内容、凭据和数据库备份放在仓库之外。
 
@@ -109,7 +109,7 @@ npm start
 3. 服务器仓库位于 `~/rock-zero-to-tech`。校验目标提交仍在远端 main 最新位置、本地位于 main、已跟踪文件没有改动，然后快进更新。不要在服务器仓库手改业务代码。
 4. 服务器本地 Git 引用 `refs/deploy/healthy-backend` 记录最近通过后端健康检查的版本。首次发布或状态不明会安装依赖、重启 `zero-backend`。后续 `backend/` 变化才重启，`backend/requirements.txt` 变化才重装依赖。仅更新内容时仍会检查后端健康。
 5. 检查通过后用 rsync 延迟替换、删除旧文件，同步至 `~/rock-zero-to-tech/out/`。这个目录只放构建产物，手工放入的内容可能被删除。
-6. 比对正式域名首页、关于、手记、文字实验室及一篇文章的 HTML 和本轮产物，检查公开的 `/api/health`。如果将来引入 CDN 改写 HTML，请同步调整比对方式。
+6. 比对正式域名首页、旧地址跳转页、手记、文字实验室及一篇文章的 HTML 和本轮产物，检查公开的 `/api/health`。如果将来引入 CDN 改写 HTML，请同步调整比对方式。
 
 ### Nginx 与运行服务
 

@@ -5,7 +5,7 @@ export const dynamic = "force-static";
 
 export default function sitemap() {
   const routes = [
-    "/", "/about", "/blog", "/life", "/projects", site.lab.href,
+    "/", "/blog", "/life", "/projects", site.lab.href,
     ...getPosts().map(({ slug }) => `/blog/${slug}`),
     ...getProjects().map(({ slug }) => `/projects/${slug}`),
   ];

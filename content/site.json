@@ -6,7 +6,7 @@
     { "label": "手记", "href": "/blog" },
     { "label": "生活", "href": "/life" },
     { "label": "项目", "href": "/projects" },
-    { "label": "关于", "href": "/about" }
+    { "label": "GitHub", "href": "https://github.com/RockLSalt521", "icon": "/github.svg" }
   ],
   "lab": {
     "title": "文字实验室",

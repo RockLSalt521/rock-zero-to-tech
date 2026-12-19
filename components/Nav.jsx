@@ -65,11 +65,18 @@ export default function Nav({ items }) {
   return (
     <>
       <nav aria-label="主导航" className="main-nav">
-        {items.map(({ label, href }) => {
+        {items.map(({ label, href, icon }) => {
           if (href.startsWith("https://")) {
-            return <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-              {label} <span className="arrow" aria-hidden="true">↗</span>
-            </a>;
+            return (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer"
+                className={icon ? "nav-icon" : undefined}
+                aria-label={icon ? `${label}（在新标签页打开）` : undefined}
+                title={icon ? label : undefined}>
+                {icon ? <img src={icon} width="24" height="24" alt="" /> : (
+                  <>{label} <span className="arrow" aria-hidden="true">↗</span></>
+                )}
+              </a>
+            );
           }
           const current = pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
           return <Link href={href} key={href} aria-current={current ? "page" : undefined}>{label}</Link>;

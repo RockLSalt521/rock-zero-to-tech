@@ -23,10 +23,16 @@ for (const page of pages) {
   const route = page === "index" ? "/" : "/" + page;
   const url = new URL(route, site.url);
   if (!exists(page + ".html")) throw new Error(`未生成页面 ${route}`);
-  if (page !== "404" && (!exists(page + ".txt") || !sitemap.includes(`<loc>${url.href}</loc>`))) {
+  const html = readFileSync(join(out, page + ".html"), "utf8");
+  const listed = sitemap.includes(`<loc>${url.href}</loc>`);
+  if (page === "about") {
+    // 旧书签通过静态 HTML 跳到首页，无需 Next.js 的页面数据。
+    if (listed || !html.includes('http-equiv="refresh" content="0;url=/"')) {
+      throw new Error("旧的 /about 应只跳转到首页，且不再出现在站点地图中");
+    }
+  } else if (page !== "404" && (!exists(page + ".txt") || !listed)) {
     throw new Error(`${route} 缺少导航数据或站点地图记录`);
   }
-  const html = readFileSync(join(out, page + ".html"), "utf8");
   for (const [, value] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const link = new URL(value, url);
     if (link.origin !== url.origin || link.pathname === "/") continue;

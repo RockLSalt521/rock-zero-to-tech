@@ -1,12 +1,13 @@
 import Signature from "../components/Signature";
 import profile from "../content/profile.json";
-import { renderInline } from "../lib/markdown.mjs";
+import { getAbout } from "../lib/content.mjs";
+import { renderInline, renderMarkdown } from "../lib/markdown.mjs";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
-    <section className="intro">
+    <article className="intro">
       <div className="signature">
         <h1>
           <span className="greeting">{profile.greeting}</span>
@@ -18,6 +19,8 @@ export default function Home() {
         {profile.description}
         {profile.signature && <><br /><span dangerouslySetInnerHTML={{ __html: renderInline(profile.signature) }} /></>}
       </p>
-    </section>
+      {profile.now && <p className="current"><strong>最近在做</strong><span>{profile.now}</span></p>}
+      <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(getAbout()) }} />
+    </article>
   );
 }

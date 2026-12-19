@@ -67,6 +67,15 @@ main { flex: 1; padding-top: clamp(2rem, 3.5vw, 3.4rem); }
   white-space: nowrap;
 }
 .main-nav a { position: relative; padding: .5rem 0; }
+.main-nav .nav-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(2.1rem, 3.3vw, 2.75rem);
+  min-height: 2.75rem;
+  padding: 0;
+}
+.nav-icon img { width: clamp(1.35rem, 2vw, 1.85rem); height: auto; }
+.nav-icon:hover { opacity: .72; }
 .main-nav [aria-current] { font-weight: 700; }
 .main-nav [aria-current]::after {
   content: "";
@@ -102,13 +111,10 @@ main { flex: 1; padding-top: clamp(2rem, 3.5vw, 3.4rem); }
 }
 .site-footer a { font: .85em var(--sans); letter-spacing: normal; }
 
-/* 首页沿用内页的页眉和页脚，短笺在两者之间略偏上。 */
-main:has(> .intro) {
-  display: grid;
-  align-items: center;
-  padding-block: 3rem;
-}
-.intro { padding-inline-start: 10%; }
+/* 首页短笺与下方的个人介绍共用左边线。 */
+main:has(> .intro) { padding-top: clamp(4rem, 10svh, 7rem); }
+.intro { margin-inline-start: 10%; }
+.intro .prose { max-width: 46rem; }
 .signature {
   display: flex;
   align-items: flex-end;
@@ -172,7 +178,7 @@ main:has(> .intro) {
   align-items: baseline;
   gap: 1.4em;
   margin-top: clamp(1.1rem, 1.85vw, 1.8rem);
-  font-size: clamp(1.08rem, 1.78vw, 1.7rem);
+  font-size: 1.1rem;
   line-height: 1.4;
 }
 .current strong { white-space: nowrap; }
@@ -221,18 +227,18 @@ main:has(> .intro) {
   .container { max-width: 100%; }
   .domain { font-size: .9rem; }
   .main-nav { gap: 1.4rem; }
-  .intro { padding-inline-start: 8%; }
+  .intro { margin-inline-start: 8%; }
 }
 @media (max-width: 760px) {
   .domain { display: none; }
   .site-header { gap: 1rem; }
   .main-nav { gap: 1.1rem; font-size: 1.05rem; }
-  .intro { padding-inline-start: 4%; }
+  .intro { margin-inline-start: 4%; }
   .signature { font-size: 10.7vw; }
   .post-summary { font-size: 1.06rem; }
 }
 @media (max-width: 560px) {
-  main:has(> .intro) { padding-bottom: max(3rem, 14svh); }
+  main:has(> .intro) { padding-top: clamp(3rem, 8svh, 5rem); }
   .site-header {
     width: 92%;
     min-height: 4.2rem;
@@ -248,7 +254,7 @@ main:has(> .intro) {
   }
   .main-nav a { padding-block: .65rem; }
   .theme-switch { width: 1.9rem; margin-right: -.25rem; }
-  .intro { padding-inline-start: 1%; }
+  .intro { margin-inline-start: 1%; }
   .signature { font-size: 13vw; gap: .23em; }
   .signature-mark { width: 1.22em; min-height: 44px; }
   .greeting { font-size: clamp(1.35rem, 6.5vw, 1.85rem); }
