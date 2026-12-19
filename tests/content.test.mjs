@@ -62,9 +62,11 @@ test("网站必需字段、导航、实际文章都可用", () => {
   const profile = read("profile");
   assert.equal(new URL(site.url).origin, site.url);
   assert.equal(new URL(site.url).protocol, "https:");
-  for (const field of [site.monogram, site.icp, site.lab.title, site.lab.description,
+  for (const field of [site.logo, site.icp, site.lab.title, site.lab.description,
     profile.name, profile.greeting, profile.description]) assert.ok(field?.trim());
   assert.equal(site.lab.href, "/text-lab");
+  assert.match(site.logo, /^\/(?!\/)/);
+  assert.ok(readFileSync("public" + site.logo).length > 0);
   for (const { href, label } of site.navigation) {
     assert.ok(label.trim());
     assert.match(href, /^(?:\/(?!\/)|https:\/\/)/);

@@ -7,7 +7,8 @@ Next.js 15 静态导出首页、手记、生活、项目、关于和文字实验
 | 想做的事 | 文件 |
 | --- | --- |
 | 修改首页短笺和关于页介绍 | [content/profile.json](content/profile.json)，两页共用昵称、问候语和介绍。`signature` 是首页第二行，支持 Markdown 链接。`now` 只在关于页显示，留空可隐藏 |
-| 修改站点地址、RL 标识、导航、实验入口和备案号 | [content/site.json](content/site.json) |
+| 修改站点地址、导航、实验入口和备案号 | [content/site.json](content/site.json) |
+| 更换个人图标 | 页眉使用 [public/pebble.svg](public/pebble.svg)，路径由 `content/site.json` 的 `logo` 指定。浏览器图标使用 [app/icon.svg](app/icon.svg) 和 [app/favicon.ico](app/favicon.ico)，苹果设备的主屏幕图标使用 [app/apple-icon.png](app/apple-icon.png) |
 | 编辑关于页正文 | [content/about.md](content/about.md) |
 | 添加手记 | [content/posts/](content/posts/) 下每篇一个 Markdown 文件 |
 | 发布照片和随笔 | [content/life/](content/life/) 下每条一个 Markdown 文件，按日期倒序出现在 `/life` |

@@ -43,7 +43,7 @@ export default function RootLayout({ children }) {
         <a className="skip-link" href="#content">跳到正文</a>
         <header className="site-header">
           <Link href="/" className="brand" aria-label={`${profile.name} 首页`}>
-            <span className="monogram">{site.monogram}</span>
+            <img className="brand-mark" src={site.logo} width="56" height="56" alt="" />
             <span className="domain">{new URL(site.url).hostname}</span>
           </Link>
           <Nav items={site.navigation} />
