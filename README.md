@@ -8,7 +8,7 @@ Next.js 15 静态导出首页、手记、生活、项目和文字实验室。腾
 | --- | --- |
 | 修改首页短笺和近况 | [content/profile.json](content/profile.json) 包含昵称、问候语和介绍。`signature` 是首页第二行，支持 Markdown 链接。`now` 留空可隐藏近况 |
 | 修改站点地址、导航（含 GitHub 图标链接）、实验入口和备案号 | [content/site.json](content/site.json) |
-| 更换个人图标 | 页眉使用 [public/pebble.svg](public/pebble.svg)，路径由 `content/site.json` 的 `logo` 指定。浏览器图标使用 [app/icon.svg](app/icon.svg) 和 [app/favicon.ico](app/favicon.ico)，苹果设备的主屏幕图标使用 [app/apple-icon.png](app/apple-icon.png) |
+| 更换个人图标 | 页眉使用 [public/porcelain.webp](public/porcelain.webp)，路径由 `content/site.json` 的 `logo` 指定。浏览器图标使用 [app/icon.png](app/icon.png) 和 [app/favicon.ico](app/favicon.ico)，苹果设备的主屏幕图标使用 [app/apple-icon.png](app/apple-icon.png) |
 | 编辑首页个人介绍 | [content/about.md](content/about.md) 显示在短笺和近况下方。旧的 `/about` 链接自动跳回首页 |
 | 添加手记 | [content/posts/](content/posts/) 下每篇一个 Markdown 文件 |
 | 发布照片和随笔 | [content/life/](content/life/) 下每条一个 Markdown 文件，按日期倒序出现在 `/life` |

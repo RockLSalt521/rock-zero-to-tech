@@ -1,6 +1,6 @@
 {
   "url": "https://rocklsalt.top",
-  "logo": "/pebble.svg",
+  "logo": "/porcelain.webp",
   "navigation": [
     { "label": "首页", "href": "/" },
     { "label": "手记", "href": "/blog" },

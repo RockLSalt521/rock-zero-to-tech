@@ -55,6 +55,7 @@ main { flex: 1; padding-top: clamp(2rem, 3.5vw, 3.4rem); }
   display: block;
   width: clamp(2.75rem, 4.25vw, 4rem);
   height: auto;
+  border-radius: 50%;
 }
 .domain, time, .site-footer {
   font: clamp(.875rem, 1.3vw, 1.24rem)/1.5 var(--mono);
@@ -245,7 +246,7 @@ main:has(> .intro) { padding-top: clamp(4rem, 10svh, 7rem); }
     gap: 3vw;
   }
   .brand { margin: 0; }
-  .brand-mark { width: clamp(2.1rem, 10vw, 2.75rem); }
+  .brand-mark { width: clamp(2.375rem, 11vw, 2.75rem); }
   .main-nav {
     flex: 1;
     gap: .25rem;
